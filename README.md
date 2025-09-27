@@ -30,25 +30,38 @@ This will start a PostgreSQL database in a Docker container and a pgadmin instan
     Once connected, the MedusaDB database will appear under the Servers section.  
     ![alt text](md/image-3.png)
 
-## Install dependencies of backend
+
+## Install Backend Dependencies
+
 ```bash
 cd store
-npm install 
+npm install
 ```
-## Install dependencies of frontend
+
+## Install Frontend Dependencies
+
 ```bash
 cd store-storefront
-npm install 
+npm install
 ```
-## Run the backend
+
+## Seed the Database with Medusa CLI
+
 ```bash
 cd store
-npm run dev
+npx medusa db:setup
 ```
-## Run the frontend
+> When prompted, enter **medusa_db** as the database name.
+
+## Run the Backend
+
 ```bash
-cd store-storefront
 npm run dev
 ```
 
+## Run the Frontend
 
+```bash
+cd store-storefront
+npm run dev
+```
