@@ -31,21 +31,21 @@ This will start a PostgreSQL database in a Docker container and a pgadmin instan
     ![alt text](md/image-3.png)
 
 
-## Install Backend Dependencies
+## 1. Install Backend Dependencies
 
 ```bash
 cd store
 npm install
 ```
 
-## Install Frontend Dependencies
+## 2. Install Frontend Dependencies
 
 ```bash
 cd store-storefront
 npm install
 ```
 
-## Seed the Database with Medusa CLI
+## 3. Seed the Database with Medusa CLI
 
 ```bash
 cd store
@@ -53,15 +53,20 @@ npx medusa db:setup
 ```
 > When prompted, enter **medusa_db** as the database name.
 
-## Run the Backend
+## 4. Run the Backend
 
 ```bash
 npm run dev
 ```
 
-## Run the Frontend
+## 5. Run the Frontend
 
 ```bash
 cd store-storefront
 npm run dev
 ```
+
+## 6. Access the Storefront
+Open your browser and navigate to [http://localhost:8000](http://localhost:8000) to view the storefront.
+## 7. Access the Admin Dashboard
+Open your browser and navigate to [http://localhost:9000](http://localhost:7000) to view the admin dashboard.
