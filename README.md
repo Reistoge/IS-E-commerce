@@ -15,20 +15,20 @@ This will start a PostgreSQL database in a Docker container and a pgadmin instan
 2. **First login:**  
     You will be prompted to set a master password for pgAdmin (not the MedusaDB).  
     It is recommended to use the same password as the MedusaDB specified in [`config\pgadmin\server.json`](config\pgadmin\server.json).  
-    ![pgAdmin login](md/image-1.png)
+    <img src="md/image-1.png" alt="pgAdmin login" style="max-width:500px;">
 
 3. **pgAdmin dashboard:**  
     After logging in, you will see the dashboard.  
     Navigate to the **Object Explorer** and click on **Servers**.  
-    ![pgAdmin dashboard](md/image-2.png)
+    <img src="md/image-2.png" alt="pgAdmin dashboard" style="max-width:500px;">
 
 4. **Connect to MedusaDB:**  
     Select the MedusaDB server and enter the password from [`config\pgadmin\server.json`](config\pgadmin\server.json).  
-    ![MedusaDB connection](md/image-1.png)
+    <img src="md/image-1.png" alt="MedusaDB connection" style="max-width:500px;">
 
 5. **View MedusaDB database:**  
     Once connected, the MedusaDB database will appear under the Servers section.  
-    ![alt text](md/image-3.png)
+    <img src="md/image-3.png" alt="MedusaDB database" style="max-width:500px;">
 
 
 ## 1. Install Backend Dependencies
