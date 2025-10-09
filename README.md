@@ -32,7 +32,7 @@ This will start a PostgreSQL database in a Docker container and a pgadmin instan
 
 
 ## 1. Install Backend Dependencies
-
+make sure you are in the `store` directory, ussing the `1.22.2` version of `yarn`, then run:
 ```bash
 cd store
 yarn install
@@ -42,7 +42,7 @@ yarn install
 
 ```bash
 cd store-storefront
-yarn install
+npm install
 ```
 
 ## 3. Seed the Database with Medusa CLI
@@ -53,27 +53,15 @@ npx medusa db:setup
 ```
 > When prompted, enter **medusa_db** as the database name.
 
-## 4. Run the Backend
-
+## 4. Seed the database with sample data
+To seed the database with sample data, run the following command in the `store` directory:
 ```bash
-npm run dev
+cd store
+npm medusa seed 
 ```
 
-## 5. Run the Frontend
-
-```bash
-cd store-storefront
-npm run dev
-```
-
-## 6. Access the Storefront
-Open your browser and navigate to [http://localhost:8000](http://localhost:8000) to view the storefront.
-## 7. Access the Admin Dashboard
-Open your browser and navigate to [http://localhost:9000](http://localhost:7000) to view the admin dashboard.
-
-
-## 8
-### Create an Admin User
+ 
+## 5. Create an Admin User
 To create an admin user for the Medusa admin dashboard, run the following command in the `store` directory:
 
 ```bash
@@ -81,11 +69,49 @@ cd store
 npx medusa user -e admin@example.com -p supersecret
 ```
 
+## 6. Run the Backend
 
-## 9
-### Seed the database with sample data
-To seed the database with sample data, run the following command in the `store` directory:
 ```bash
-cd store
-npm medusa seed 
+npm run dev
 ```
+
+## 7. Run the Frontend
+
+```bash
+cd store-storefront
+npm run dev
+```
+
+## 8.Access the Admin Dashboard
+Open your browser and navigate to [http://localhost:7000](http://localhost:7000) to view the admin dashboard. Use the credentials you created in step 8 to log in.
+
+## 9. Access the Storefront
+Open your browser and navigate to [http://localhost:8000](http://localhost:8000) to view the storefront.
+
+## Problem accesing the storefront
+### Add the publishable key to the frontend environment variables
+In the `store-storefront` directory, create or go to the a `.env` file and add the following
+```bash
+# Your Medusa backend, should be updated to where you are hosting your server. Remember to update CORS settings for your server. See – https://docs.medusajs.com/learn/configurations/medusa-config#httpstorecors
+MEDUSA_BACKEND_URL=http://localhost:9000
+
+# Your publishable key that can be attached to sales channels. See - https://docs.medusajs.com/resources/storefront-development/publishable-api-keys
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY="YOUR_PUBLISHABLE_KEY_HERE"
+
+# Your store URL, should be updated to where you are hosting your storefront.
+NEXT_PUBLIC_BASE_URL=http://localhost:8000
+
+# Your preferred default region. When middleware cannot determine the user region from the "x-vercel-country" header, the default region will be used. ISO-2 lowercase format. 
+NEXT_PUBLIC_DEFAULT_REGION=us
+
+# Your Stripe public key. See – https://docs.medusajs.com/resources/commerce-modules/payment/payment-provider/stripe
+NEXT_PUBLIC_STRIPE_KEY=
+
+# Your Next.js revalidation secret. See – https://nextjs.org/docs/app/building-your-application/data-fetching/fetching-caching-and-revalidating#on-demand-revalidation
+REVALIDATE_SECRET=supersecret
+```
+Replace `YOUR_PUBLISHABLE_KEY_HERE` with the publishable key you created in the admin dashboard. You can find it under **Settings** > **API** > **Publishable API Keys**.
+If this is your first time running the frontend and you seeded the database, Medusa creates a default publishable API key titled `Webshop`. Use that key for `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in your storefront `.env` file. You can find it in Admin → Settings → API → Publishable API Keys.
+
+
+
