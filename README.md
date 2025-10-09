@@ -35,14 +35,14 @@ This will start a PostgreSQL database in a Docker container and a pgadmin instan
 
 ```bash
 cd store
-npm install
+yarn install
 ```
 
 ## 2. Install Frontend Dependencies
 
 ```bash
 cd store-storefront
-npm install
+yarn install
 ```
 
 ## 3. Seed the Database with Medusa CLI
@@ -70,3 +70,22 @@ npm run dev
 Open your browser and navigate to [http://localhost:8000](http://localhost:8000) to view the storefront.
 ## 7. Access the Admin Dashboard
 Open your browser and navigate to [http://localhost:9000](http://localhost:7000) to view the admin dashboard.
+
+
+## 8
+### Create an Admin User
+To create an admin user for the Medusa admin dashboard, run the following command in the `store` directory:
+
+```bash
+cd store
+npx medusa user -e admin@example.com -p supersecret
+```
+
+
+## 9
+### Seed the database with sample data
+To seed the database with sample data, run the following command in the `store` directory:
+```bash
+cd store
+npm medusa seed 
+```
