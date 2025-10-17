@@ -1,0 +1,2 @@
+GET https://sandbox.flow.cl/api/payment/getStatus
+Authorization: Bearer 2BF28BCE-8FD8-4673-81F6-6B2B96LB795D
