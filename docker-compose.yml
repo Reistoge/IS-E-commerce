@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres
+    image: postgres:17
     volumes: 
       - postgres-db-medusa:/var/lib/postgresql/data
     env_file:

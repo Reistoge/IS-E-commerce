@@ -57,7 +57,7 @@ npx medusa db:setup
 To seed the database with sample data, run the following command in the `store` directory:
 ```bash
 cd store
-npm medusa seed 
+npm run seed 
 ```
 
  
