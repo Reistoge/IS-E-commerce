@@ -11,7 +11,7 @@ const body = {
   subject: "Compra de prueba",
   currency: "CLP",
   amount: 15000,
-  email: "ferranroj@gmail.com",
+  email: "asd@gmail.com",
   paymentMethod: 9, // 9 = todos los medios de pago
   urlConfirmation: "https://tu-sitio.com/flow/confirmacion",
   urlReturn: "https://tu-sitio.com/flow/retorno",

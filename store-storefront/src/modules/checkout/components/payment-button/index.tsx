@@ -1,12 +1,14 @@
 "use client"
 
-import { isManual, isStripe } from "@lib/constants"
-import { placeOrder } from "@lib/data/cart"
+// Fixed relative paths to avoid alias resolution errors
+import { isFlow, isManual, isStripe } from "../../../../lib/constants"
+import { placeOrder } from "../../../../lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import React, { useState } from "react"
 import ErrorMessage from "../error-message"
+import { FlowPaymentButton } from "./flow-payment-button"
+import Spinner from "../../../common/icons/spinner"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
@@ -27,6 +29,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
 
   switch (true) {
+    case isFlow(paymentSession?.provider_id):
+      return (
+        <FlowPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
     case isStripe(paymentSession?.provider_id):
       return (
         <StripePaymentButton
@@ -40,7 +50,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return <button disabled className="w-full btn-ui" data-testid={dataTestId}>Select a payment method</button>
   }
 }
 
@@ -134,15 +144,14 @@ const StripePaymentButton = ({
 
   return (
     <>
-      <Button
+      <button
         disabled={disabled || notReady}
         onClick={handlePayment}
-        size="large"
-        isLoading={submitting}
+        className="w-full uppercase flex items-center justify-center min-h-[50px] px-5 py-[10px] text-small-regular border transition-colors duration-200 disabled:opacity-50 bg-ui-button-inverted text-ui-fg-on-inverted hover:bg-ui-button-inverted-hover active:bg-ui-button-inverted-pressed focus:shadow-borders-interactive-with-focus rounded-md"
         data-testid={dataTestId}
       >
-        Place order
-      </Button>
+        {submitting ? <Spinner /> : "Place order"}
+      </button>
       <ErrorMessage
         error={errorMessage}
         data-testid="stripe-payment-error-message"
@@ -173,15 +182,14 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
 
   return (
     <>
-      <Button
+      <button
         disabled={notReady}
-        isLoading={submitting}
         onClick={handlePayment}
-        size="large"
+        className="w-full uppercase flex items-center justify-center min-h-[50px] px-5 py-[10px] text-small-regular border transition-colors duration-200 disabled:opacity-50 bg-ui-button-inverted text-ui-fg-on-inverted hover:bg-ui-button-inverted-hover active:bg-ui-button-inverted-pressed focus:shadow-borders-interactive-with-focus rounded-md"
         data-testid="submit-order-button"
       >
-        Place order
-      </Button>
+        {submitting ? <Spinner /> : "Place order"}
+      </button>
       <ErrorMessage
         error={errorMessage}
         data-testid="manual-payment-error-message"

@@ -12,5 +12,24 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET || "supersecret",
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
     }
-  }
+  },
+  modules: [
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: [
+          {
+            resolve: "./src/modules/flow-payment",
+            id: "flow",
+            options: {
+              apiKey: process.env.FLOW_API_KEY,
+              secretKey: process.env.FLOW_SECRET_KEY,
+              sandbox: true, // Set to false in production
+              storeUrl: process.env.MEDUSA_BACKEND_URL || "http://localhost:9000",
+            },
+          },
+        ],
+      },
+    },
+  ],
 })

@@ -1,7 +1,11 @@
 "use client"
 
 import { RadioGroup } from "@headlessui/react"
-import { isStripe as isStripeFunc, paymentInfoMap } from "@lib/constants"
+import {
+  isFlow,
+  isStripe as isStripeFunc,
+  paymentInfoMap,
+} from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import { Button, Container, Heading, Text, clx } from "@medusajs/ui"
@@ -43,11 +47,13 @@ const Payment = ({
   const setPaymentMethod = async (method: string) => {
     setError(null)
     setSelectedPaymentMethod(method)
+
     if (isStripeFunc(method)) {
       await initiatePaymentSession(cart, {
         provider_id: method,
       })
     }
+ 
   }
 
   const paidByGiftcard =
@@ -73,6 +79,7 @@ const Payment = ({
   }
 
   const handleSubmit = async () => {
+    console.log(`${JSON.stringify(cart)}, ${JSON.stringify(selectedPaymentMethod)}`);
     setIsLoading(true)
     try {
       const shouldInputCard =

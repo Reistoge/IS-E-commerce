@@ -28,7 +28,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
   const salesChannelModuleService = container.resolve(Modules.SALES_CHANNEL);
   const storeModuleService = container.resolve(Modules.STORE);
 
-  const countries = ["gb", "de", "dk", "se", "fr", "es", "it"];
+  // Chile ISO-2 code
+  const countries = ["cl"];
 
   logger.info("Seeding store data...");
   const [store] = await storeModuleService.listStores();
@@ -58,7 +59,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
       update: {
         supported_currencies: [
           {
-            currency_code: "eur",
+            currency_code: "clp",
             is_default: true,
           },
           {
@@ -74,10 +75,12 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       regions: [
         {
-          name: "Europe",
-          currency_code: "eur",
+          name: "Chile",
+          currency_code: "clp",
           countries,
-          payment_providers: ["pp_system_default"],
+          // Add your custom flow provider here so it is enabled by default in the region
+          // The ID is usually pp_ + module_provider_id + _ + service_identifier
+          payment_providers: ["pp_system_default", "pp_flow_flow"],
         },
       ],
     },
@@ -101,11 +104,11 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       locations: [
         {
-          name: "European Warehouse",
+          name: "Bodega Santiago",
           address: {
-            city: "Copenhagen",
-            country_code: "DK",
-            address_1: "",
+            city: "Santiago",
+            country_code: "CL",
+            address_1: "Av. Providencia 1234",
           },
         },
       ],
@@ -153,38 +156,14 @@ export default async function seedDemoData({ container }: ExecArgs) {
   }
 
   const fulfillmentSet = await fulfillmentModuleService.createFulfillmentSets({
-    name: "European Warehouse delivery",
+    name: "Despacho a Domicilio",
     type: "shipping",
     service_zones: [
       {
-        name: "Europe",
+        name: "Chile Continental",
         geo_zones: [
           {
-            country_code: "gb",
-            type: "country",
-          },
-          {
-            country_code: "de",
-            type: "country",
-          },
-          {
-            country_code: "dk",
-            type: "country",
-          },
-          {
-            country_code: "se",
-            type: "country",
-          },
-          {
-            country_code: "fr",
-            type: "country",
-          },
-          {
-            country_code: "es",
-            type: "country",
-          },
-          {
-            country_code: "it",
+            country_code: "cl",
             type: "country",
           },
         ],
@@ -204,28 +183,28 @@ export default async function seedDemoData({ container }: ExecArgs) {
   await createShippingOptionsWorkflow(container).run({
     input: [
       {
-        name: "Standard Shipping",
+        name: "Envío Standard (Starken)",
         price_type: "flat",
         provider_id: "manual_manual",
         service_zone_id: fulfillmentSet.service_zones[0].id,
         shipping_profile_id: shippingProfile.id,
         type: {
           label: "Standard",
-          description: "Ship in 2-3 days.",
+          description: "Entrega en 3-5 días hábiles.",
           code: "standard",
         },
         prices: [
           {
             currency_code: "usd",
-            amount: 10,
+            amount: 5,
           },
           {
-            currency_code: "eur",
-            amount: 10,
+            currency_code: "clp",
+            amount: 4990,
           },
           {
             region_id: region.id,
-            amount: 10,
+            amount: 4990,
           },
         ],
         rules: [
@@ -242,14 +221,14 @@ export default async function seedDemoData({ container }: ExecArgs) {
         ],
       },
       {
-        name: "Express Shipping",
+        name: "Envío Express (Chilexpress)",
         price_type: "flat",
         provider_id: "manual_manual",
         service_zone_id: fulfillmentSet.service_zones[0].id,
         shipping_profile_id: shippingProfile.id,
         type: {
           label: "Express",
-          description: "Ship in 24 hours.",
+          description: "Entrega en 24 horas.",
           code: "express",
         },
         prices: [
@@ -258,12 +237,12 @@ export default async function seedDemoData({ container }: ExecArgs) {
             amount: 10,
           },
           {
-            currency_code: "eur",
-            amount: 10,
+            currency_code: "clp",
+            amount: 9990,
           },
           {
             region_id: region.id,
-            amount: 10,
+            amount: 9990,
           },
         ],
         rules: [
@@ -323,19 +302,19 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       product_categories: [
         {
-          name: "Shirts",
+          name: "Poleras",
           is_active: true,
         },
         {
-          name: "Sweatshirts",
+          name: "Polerones",
           is_active: true,
         },
         {
-          name: "Pants",
+          name: "Pantalones",
           is_active: true,
         },
         {
-          name: "Merch",
+          name: "Accesorios",
           is_active: true,
         },
       ],
@@ -348,7 +327,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa T-Shirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Shirts")!.id,
+            categoryResult.find((cat) => cat.name === "Poleras")!.id,
           ],
           description:
             "Reimagine the feeling of a classic T-shirt. With our cotton T-shirts, everyday essentials no longer have to be ordinary.",
@@ -390,8 +369,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -408,8 +387,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -426,8 +405,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -444,8 +423,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -462,8 +441,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -480,8 +459,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -498,8 +477,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -516,8 +495,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 10000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -535,7 +514,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatshirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Sweatshirts")!.id,
+            categoryResult.find((cat) => cat.name === "Polerones")!.id,
           ],
           description:
             "Reimagine the feeling of a classic sweatshirt. With our cotton sweatshirt, everyday essentials no longer have to be ordinary.",
@@ -566,8 +545,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 25000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -583,8 +562,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 25000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -600,8 +579,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 25000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -617,8 +596,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 25000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -636,7 +615,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatpants",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Pants")!.id,
+            categoryResult.find((cat) => cat.name === "Pantalones")!.id,
           ],
           description:
             "Reimagine the feeling of classic sweatpants. With our cotton sweatpants, everyday essentials no longer have to be ordinary.",
@@ -667,8 +646,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 18000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -684,8 +663,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 18000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -701,8 +680,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 18000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -718,8 +697,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 18000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -737,7 +716,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Shorts",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Merch")!.id,
+            categoryResult.find((cat) => cat.name === "Accesorios")!.id,
           ],
           description:
             "Reimagine the feeling of classic shorts. With our cotton shorts, everyday essentials no longer have to be ordinary.",
@@ -768,8 +747,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 12000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -785,8 +764,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 12000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -802,8 +781,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 12000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,
@@ -819,8 +798,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
-                  amount: 10,
-                  currency_code: "eur",
+                  amount: 12000,
+                  currency_code: "clp",
                 },
                 {
                   amount: 15,

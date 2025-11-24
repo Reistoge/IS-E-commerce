@@ -1,0 +1,266 @@
+import {
+  AbstractPaymentProvider,
+  PaymentSessionStatus
+} from "@medusajs/framework/utils"
+import {
+  Logger,
+  RefundPaymentInput,
+  RefundPaymentOutput,
+  GetPaymentStatusInput,
+  GetPaymentStatusOutput,
+  ProviderWebhookPayload,
+  WebhookActionResult,
+  RetrievePaymentInput,
+  RetrievePaymentOutput,
+  UpdatePaymentInput,
+  UpdatePaymentOutput,
+} from "@medusajs/framework/types"
+import {
+  BigNumberInput,
+  InitiatePaymentInput,
+  InitiatePaymentOutput
+} from "@medusajs/types"
+import { MedusaError } from "@medusajs/utils"
+import { createHmac } from "node:crypto"
+
+type Options = {
+  apiKey: string
+  secretKey: string
+  sandbox: boolean
+  storeUrl: string
+}
+
+type InjectedDependencies = {
+  logger: Logger
+}
+
+export default class FlowPaymentProviderService extends AbstractPaymentProvider<Options> {
+
+  static identifier = "flow"
+  protected logger_: Logger
+  protected options_: Options
+
+  constructor(container: InjectedDependencies, options: Options) {
+    super(container, options)
+    this.logger_ = container.logger
+    this.options_ = options
+  }
+
+  private getApiUrl() {
+    return this.options_.sandbox
+      ? "https://sandbox.flow.cl/api"
+      : "https://www.flow.cl/api"
+  }
+
+  private signParams(params: Record<string, any>) {
+    const keys = Object.keys(params).sort()
+    let toSign = ""
+    for (const key of keys) {
+      toSign += key + params[key]
+    }
+    return createHmac("sha256", this.options_.secretKey)
+      .update(toSign)
+      .digest("hex")
+  }
+
+  private async callFlowApi(endpoint: string, params: any) {
+    params.s = this.signParams(params)
+    const formBody = new URLSearchParams(params).toString()
+
+    try {
+      const response = await fetch(`${this.getApiUrl()}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formBody,
+      })
+      const data = await response.json()
+      return { ok: response.ok, data }
+    } catch (error) {
+      this.logger_.error(`Flow API Error on ${endpoint}: ${error}`)
+      throw error
+    }
+  }
+
+  async initiatePayment(
+    context: any
+  ): Promise<InitiatePaymentOutput> {
+
+    const { amount, currency_code, email } = context
+    this.logger_.log(`UCN  ${JSON.stringify(context)}`)
+    
+    const commerceOrder = context.resource_id || "ord_" + Date.now()
+
+    // Handle BigNumberInput safely
+    const amountNumber = typeof amount === 'number' ? amount : Number(amount)
+    const finalAmount = currency_code.toLowerCase() === 'clp'
+      ? Math.round(amountNumber)
+      : amountNumber
+
+    const params: any = {
+      apiKey: this.options_.apiKey,
+      commerceOrder: commerceOrder,
+      subject: "Compra Medusa Store",
+      currency: currency_code.toUpperCase(),
+      amount: finalAmount,
+      email: email || "guest@example.com",
+      paymentMethod: 9,
+      urlConfirmation: `${this.options_.storeUrl}/hooks/payment/flow`,
+      urlReturn: `${this.options_.storeUrl.replace(':9000', ':8000')}/flow/return`,
+    }
+
+    const { ok, data } = await this.callFlowApi("/payment/create", params)
+
+    if (!ok || !data.token) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        data.message || "Failed to create Flow order"
+      )
+    }
+
+    const redirectUrl = `${data.url}?token=${data.token}`
+
+    return {
+      id: data.token, // or commerceOrder, depending on your provider's requirements
+      data: {
+        flow_token: data.token,
+        customer_email: email || "guest@example.com",
+        redirect_url: redirectUrl
+      }
+    }
+  }
+
+  async authorizePayment(
+    paymentSessionData: Record<string, unknown>
+  ) {
+    return {
+      status: PaymentSessionStatus.PENDING,
+      data: paymentSessionData,
+    }
+  }
+
+  async refundPayment(
+    input: RefundPaymentInput
+  ): Promise<RefundPaymentOutput> {
+    if (!input.data) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Payment data is missing"
+      )
+    }
+
+    const { data, amount } = input
+
+    const commerceOrder = data.id as string
+    const receiverEmail = data.customer_email as string
+
+    if (!commerceOrder) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Cannot refund: Missing commerceOrder ID in payment data"
+      )
+    }
+
+    const amountVal = typeof amount === 'number' ? amount : Number(amount)
+
+    const params = {
+      apiKey: this.options_.apiKey,
+      commerceOrder: commerceOrder,
+      receiverEmail: receiverEmail,
+      amount: Math.round(amountVal),
+      urlCallBack: `${this.options_.storeUrl}/hooks/refund/flow`,
+    }
+
+    const { ok, data: flowResponse } = await this.callFlowApi("/refund/create", params)
+
+    if (!ok) {
+      this.logger_.error(`Flow Refund Failed: ${JSON.stringify(flowResponse)}`)
+      throw new MedusaError(
+        MedusaError.Types.UNEXPECTED_STATE,
+        `Flow Refund failed: ${flowResponse.message}`
+      )
+    }
+
+    const history = (data.refund_history as any[]) || []
+    history.push({
+      flow_refund_token: flowResponse.token,
+      amount: amountVal,
+      date: new Date().toISOString()
+    })
+
+    // Cast result to unknown first to satisfy the interface signature if strictly typed
+    return {
+      data: {
+        ...data,
+        refund_history: history
+      }
+    }
+  }
+
+  async getPaymentStatus(
+    input: GetPaymentStatusInput
+  ): Promise<GetPaymentStatusOutput> {
+    if (!input.data) return { status: "pending" }
+
+    const { data } = input
+    const flowToken = data.flow_token as string
+
+    if (!flowToken) return { status: "pending" }
+
+    const params = {
+      apiKey: this.options_.apiKey,
+      token: flowToken
+    }
+
+    try {
+      const { ok, data: statusData } = await this.callFlowApi("/payment/getStatus", params)
+
+      if (!ok) return { status: "pending" }
+
+      switch (statusData.status) {
+        case 2:
+          return { status: "captured" }
+        case 3:
+        case 4:
+          return { status: "canceled" }
+        default:
+          return { status: "pending" }
+      }
+    } catch (e) {
+      return { status: "pending" }
+    }
+  }
+
+  async retrievePayment(input: RetrievePaymentInput): Promise<RetrievePaymentOutput> {
+    // We cannot retrieve session data from input.entity_id without a database lookup
+    // Medusa handles the DB retrieval. We just return empty or implement external fetch if needed.
+    return {}
+  }
+
+  async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+    return input.data || {}
+  }
+
+  async capturePayment(input: { data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+    return input.data
+  }
+
+  async cancelPayment(input: { data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+    return input.data
+  }
+
+  async deletePayment(input: { data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+    return input.data
+  }
+
+  async getPaymentData(input: { data: Record<string, unknown> }): Promise<Record<string, unknown>> {
+    return input.data
+  }
+
+  async getWebhookActionAndData(
+    payload: ProviderWebhookPayload["payload"]
+  ): Promise<WebhookActionResult> {
+    return {
+      action: "not_supported",
+    }
+  }
+}

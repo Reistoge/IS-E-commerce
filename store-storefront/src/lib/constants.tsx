@@ -30,7 +30,10 @@ export const paymentInfoMap: Record<
     title: "Manual Payment",
     icon: <CreditCard />,
   },
-  // Add more payment providers here
+  pp_flow_flow: {
+    title: "Flow (Webpay / Servipag)",
+    icon: <CreditCard />,
+  },
 }
 
 // This only checks if it is native stripe for card payments, it ignores the other stripe-based providers
@@ -42,6 +45,9 @@ export const isPaypal = (providerId?: string) => {
 }
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
+}
+export const isFlow = (providerId?: string) => {
+  return providerId?.startsWith("pp_flow")
 }
 
 // Add currencies that don't need to be divided by 100
