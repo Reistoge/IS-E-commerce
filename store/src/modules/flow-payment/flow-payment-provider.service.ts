@@ -121,11 +121,15 @@ export default class FlowPaymentProviderService extends AbstractPaymentProvider<
     } = input
     
     const { email } = (input.data || {}) as FlowPaymentData
+     
 
     // const effectiveEmail = email || input.context?.customer?.email || "guest@example.com"
-   //  const effectiveEmail = email || input.context?.customer?.email || "guest@example.com"
+    const effectiveEmail = email || input.context?.customer?.email || "guest@example.com"
+    this.logger_.log(`customer:  ${JSON.stringify(context?.customer)}`);
 
-    const effectiveEmail = email || input.context
+
+
+    // const effectiveEmail = email || input.context
 
     this.logger_.info(`Flow initiatePayment Input: ${JSON.stringify(input)}`)
 
