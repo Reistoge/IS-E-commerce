@@ -50,7 +50,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
       )
     default:
-      return <button disabled className="w-full btn-ui" data-testid={dataTestId}>Select a payment method</button>
+      return <button disabled className="w-full btn-ui" data-testid={dataTestId}>Selecciona un método de pago</button>
   }
 }
 
